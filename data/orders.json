@@ -1,0 +1,379 @@
+[
+  {
+    "id": "ORD-1001",
+    "customer_id": "CUST-001",
+    "items": [
+      {"sku": "SKU-MUG-01", "name": "Ceramic Mug Set (4pc)", "quantity": 1, "unit_price_ils": "120.00"}
+    ],
+    "total_ils": "120.00",
+    "created_at": "2026-03-06T09:00:00Z",
+    "delivered_at": "2026-03-10T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1002",
+    "customer_id": "CUST-002",
+    "items": [
+      {"sku": "SKU-KTL-02", "name": "Electric Pour-Over Kettle", "quantity": 1, "unit_price_ils": "340.00"}
+    ],
+    "total_ils": "340.00",
+    "created_at": "2026-02-24T11:00:00Z",
+    "delivered_at": "2026-03-01T14:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1003",
+    "customer_id": "CUST-001",
+    "items": [
+      {"sku": "SKU-LMP-03", "name": "Minimalist Desk Lamp", "quantity": 1, "unit_price_ils": "180.00"}
+    ],
+    "total_ils": "180.00",
+    "created_at": "2026-01-05T08:30:00Z",
+    "delivered_at": "2026-01-10T09:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1004",
+    "customer_id": "CUST-002",
+    "items": [
+      {"sku": "SKU-KBD-04", "name": "Compact Mechanical Keyboard", "quantity": 1, "unit_price_ils": "215.00"}
+    ],
+    "total_ils": "215.00",
+    "created_at": "2026-03-11T15:00:00Z",
+    "delivered_at": null,
+    "status": "in_transit",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1005",
+    "customer_id": "CUST-003",
+    "items": [
+      {"sku": "SKU-BOT-05", "name": "Insulated Steel Bottle", "quantity": 1, "unit_price_ils": "95.00"}
+    ],
+    "total_ils": "95.00",
+    "created_at": "2026-02-22T10:00:00Z",
+    "delivered_at": "2026-02-28T11:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1006",
+    "customer_id": "CUST-003",
+    "items": [
+      {"sku": "SKU-TWR-06", "name": "Bamboo Bath Towel Set", "quantity": 1, "unit_price_ils": "150.00"}
+    ],
+    "total_ils": "150.00",
+    "created_at": "2026-02-10T10:00:00Z",
+    "delivered_at": "2026-02-14T12:00:00Z",
+    "status": "refunded",
+    "refund_history": [
+      {
+        "refund_id": "REF-0001",
+        "order_id": "ORD-1006",
+        "amount_ils": "150.00",
+        "reason": "Damaged packaging on arrival",
+        "created_at": "2026-02-18T09:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "ORD-1007",
+    "customer_id": "CUST-003",
+    "items": [
+      {"sku": "SKU-BLD-07", "name": "Handheld Immersion Blender", "quantity": 1, "unit_price_ils": "160.00"}
+    ],
+    "total_ils": "160.00",
+    "created_at": "2026-01-15T12:00:00Z",
+    "delivered_at": "2026-01-20T15:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1008",
+    "customer_id": "CUST-004",
+    "items": [
+      {"sku": "SKU-CND-08", "name": "Soy Wax Candle Trio", "quantity": 1, "unit_price_ils": "75.00"}
+    ],
+    "total_ils": "75.00",
+    "created_at": "2026-03-01T08:00:00Z",
+    "delivered_at": "2026-03-05T12:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1009",
+    "customer_id": "CUST-004",
+    "items": [
+      {"sku": "SKU-CHG-09", "name": "USB-C GaN Charger 100W", "quantity": 1, "unit_price_ils": "240.00"}
+    ],
+    "total_ils": "240.00",
+    "created_at": "2026-03-14T18:00:00Z",
+    "delivered_at": null,
+    "status": "processing",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1010",
+    "customer_id": "CUST-004",
+    "items": [
+      {"sku": "SKU-ESP-10", "name": "Compact Espresso Machine", "quantity": 1, "unit_price_ils": "900.00"}
+    ],
+    "total_ils": "900.00",
+    "created_at": "2026-03-07T09:00:00Z",
+    "delivered_at": "2026-03-11T16:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1011",
+    "customer_id": "CUST-005",
+    "items": [
+      {"sku": "SKU-MAT-11", "name": "Cork Yoga Mat", "quantity": 1, "unit_price_ils": "145.00"}
+    ],
+    "total_ils": "145.00",
+    "created_at": "2026-01-27T11:00:00Z",
+    "delivered_at": "2026-02-01T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1012",
+    "customer_id": "CUST-005",
+    "items": [
+      {"sku": "SKU-PAN-12", "name": "Cast Iron Skillet 28cm", "quantity": 1, "unit_price_ils": "290.00"}
+    ],
+    "total_ils": "290.00",
+    "created_at": "2026-02-15T10:00:00Z",
+    "delivered_at": "2026-02-20T12:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1013",
+    "customer_id": "CUST-005",
+    "items": [
+      {"sku": "SKU-GRD-13", "name": "Manual Burr Grinder", "quantity": 1, "unit_price_ils": "125.00"},
+      {"sku": "SKU-SCL-13", "name": "Digital Kitchen Scale", "quantity": 1, "unit_price_ils": "85.00"}
+    ],
+    "total_ils": "210.00",
+    "created_at": "2026-03-04T10:00:00Z",
+    "delivered_at": "2026-03-08T13:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1014",
+    "customer_id": "CUST-006",
+    "items": [
+      {"sku": "SKU-CBL-14", "name": "Braided USB-C Cable Pack", "quantity": 2, "unit_price_ils": "55.00"}
+    ],
+    "total_ils": "110.00",
+    "created_at": "2026-02-26T09:00:00Z",
+    "delivered_at": "2026-03-02T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1015",
+    "customer_id": "CUST-006",
+    "items": [
+      {"sku": "SKU-BPK-15", "name": "Canvas Daypack 20L", "quantity": 1, "unit_price_ils": "225.00"}
+    ],
+    "total_ils": "225.00",
+    "created_at": "2026-03-10T14:00:00Z",
+    "delivered_at": null,
+    "status": "in_transit",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1016",
+    "customer_id": "CUST-007",
+    "items": [
+      {"sku": "SKU-PLW-16", "name": "Memory Foam Neck Pillow", "quantity": 1, "unit_price_ils": "135.00"}
+    ],
+    "total_ils": "135.00",
+    "created_at": "2026-02-20T09:00:00Z",
+    "delivered_at": "2026-02-25T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1017",
+    "customer_id": "CUST-007",
+    "items": [
+      {"sku": "SKU-VAC-17", "name": "Handheld Mini Vacuum", "quantity": 1, "unit_price_ils": "310.00"}
+    ],
+    "total_ils": "310.00",
+    "created_at": "2025-12-30T10:00:00Z",
+    "delivered_at": "2026-01-05T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1018",
+    "customer_id": "CUST-007",
+    "items": [
+      {"sku": "SKU-HDP-18", "name": "Wireless Studio Headphones", "quantity": 1, "unit_price_ils": "400.00"}
+    ],
+    "total_ils": "400.00",
+    "created_at": "2026-03-05T10:00:00Z",
+    "delivered_at": "2026-03-09T11:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1019",
+    "customer_id": "CUST-008",
+    "items": [
+      {"sku": "SKU-SPK-19", "name": "Portable Bluetooth Speaker", "quantity": 1, "unit_price_ils": "230.00"}
+    ],
+    "total_ils": "230.00",
+    "created_at": "2026-02-28T08:00:00Z",
+    "delivered_at": "2026-03-04T09:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1020",
+    "customer_id": "CUST-008",
+    "items": [
+      {"sku": "SKU-MSE-20", "name": "Ergonomic Wireless Mouse", "quantity": 1, "unit_price_ils": "175.00"}
+    ],
+    "total_ils": "175.00",
+    "created_at": "2026-01-10T09:00:00Z",
+    "delivered_at": "2026-01-15T09:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1021",
+    "customer_id": "CUST-009",
+    "items": [
+      {"sku": "SKU-HUB-21", "name": "7-in-1 Laptop Dock", "quantity": 1, "unit_price_ils": "200.00"}
+    ],
+    "total_ils": "200.00",
+    "created_at": "2026-02-14T10:00:00Z",
+    "delivered_at": "2026-02-18T12:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1022",
+    "customer_id": "CUST-009",
+    "items": [
+      {"sku": "SKU-SSD-22", "name": "External SSD Enclosure", "quantity": 1, "unit_price_ils": "260.00"}
+    ],
+    "total_ils": "260.00",
+    "created_at": "2026-02-13T10:00:00Z",
+    "delivered_at": "2026-02-17T12:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1023",
+    "customer_id": "CUST-009",
+    "items": [
+      {"sku": "SKU-CAM-23", "name": "1080p USB Webcam", "quantity": 1, "unit_price_ils": "251.00"}
+    ],
+    "total_ils": "251.00",
+    "created_at": "2026-02-08T10:00:00Z",
+    "delivered_at": "2026-02-12T12:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1024",
+    "customer_id": "CUST-010",
+    "items": [
+      {"sku": "SKU-DRP-24", "name": "Glass Pour-Over Carafe", "quantity": 1, "unit_price_ils": "190.00"}
+    ],
+    "total_ils": "190.00",
+    "created_at": "2026-02-27T09:00:00Z",
+    "delivered_at": "2026-03-03T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1025",
+    "customer_id": "CUST-011",
+    "items": [
+      {"sku": "SKU-AIR-25", "name": "HEPA Air Purifier", "quantity": 1, "unit_price_ils": "600.00"}
+    ],
+    "total_ils": "600.00",
+    "created_at": "2026-03-03T11:00:00Z",
+    "delivered_at": "2026-03-07T14:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1026",
+    "customer_id": "CUST-011",
+    "items": [
+      {"sku": "SKU-FLT-26", "name": "Replacement HEPA Filter", "quantity": 1, "unit_price_ils": "88.00"}
+    ],
+    "total_ils": "88.00",
+    "created_at": "2026-03-14T09:00:00Z",
+    "delivered_at": null,
+    "status": "processing",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1027",
+    "customer_id": "CUST-010",
+    "items": [
+      {"sku": "SKU-CHR-27", "name": "Ergonomic Footrest & Cushion", "quantity": 1, "unit_price_ils": "420.00"}
+    ],
+    "total_ils": "420.00",
+    "created_at": "2025-12-15T10:00:00Z",
+    "delivered_at": "2025-12-20T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1028",
+    "customer_id": "CUST-012",
+    "items": [
+      {"sku": "SKU-CLN-28", "name": "Ultrasonic Jewelry Cleaner", "quantity": 1, "unit_price_ils": "185.00"}
+    ],
+    "total_ils": "185.00",
+    "created_at": "2026-03-06T11:00:00Z",
+    "delivered_at": "2026-03-10T15:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  },
+  {
+    "id": "ORD-1029",
+    "customer_id": "CUST-012",
+    "items": [
+      {"sku": "SKU-KNF-29", "name": "Chef Utility Knife 15cm", "quantity": 1, "unit_price_ils": "120.00"}
+    ],
+    "total_ils": "120.00",
+    "created_at": "2026-02-01T10:00:00Z",
+    "delivered_at": "2026-02-05T10:00:00Z",
+    "status": "refunded",
+    "refund_history": [
+      {
+        "refund_id": "REF-0002",
+        "order_id": "ORD-1029",
+        "amount_ils": "120.00",
+        "reason": "Handle arrived cracked",
+        "created_at": "2026-02-09T14:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "ORD-1030",
+    "customer_id": "CUST-009",
+    "items": [
+      {"sku": "SKU-PAD-30", "name": "Wool Desk Mat", "quantity": 1, "unit_price_ils": "65.00"}
+    ],
+    "total_ils": "65.00",
+    "created_at": "2026-03-09T09:00:00Z",
+    "delivered_at": "2026-03-12T10:00:00Z",
+    "status": "delivered",
+    "refund_history": []
+  }
+]

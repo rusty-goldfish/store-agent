@@ -1,0 +1,86 @@
+[
+  {
+    "id": "CUST-001",
+    "name": "Noa Levi",
+    "email": "noa.levi@example.test",
+    "address": "14 Herzl St, Tel Aviv 6688314",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-002",
+    "name": "Daniel Cohen",
+    "email": "daniel.cohen@example.test",
+    "address": "88 HaNassi Blvd, Haifa 3464210",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-003",
+    "name": "Tamar Mizrahi",
+    "email": "tamar.mizrahi@example.test",
+    "address": "22 Emek Refaim St, Jerusalem 9314118",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-004",
+    "name": "Uri Shapiro",
+    "email": "uri.shapiro@example.test",
+    "address": "5 Weizmann St, Rehovot 7632105",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-005",
+    "name": "Maya Avraham",
+    "email": "maya.avraham@example.test",
+    "address": "31 Sokolov St, Herzliya 4649720",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-006",
+    "name": "Itai Goldberg",
+    "email": "itai.goldberg@example.test",
+    "address": "7 Ben Gurion Blvd, Beersheba 8489407",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-007",
+    "name": "Shira Katz",
+    "email": "shira.katz@example.test",
+    "address": "19 Jabotinsky St, Ramat Gan 5251109",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-008",
+    "name": "Eyal Friedman",
+    "email": "eyal.friedman@example.test",
+    "address": "44 Bialik St, Netanya 4226404",
+    "risk_flags": ["fraud_watch", "prior_chargeback"]
+  },
+  {
+    "id": "CUST-009",
+    "name": "Roni Peretz",
+    "email": "roni.peretz@example.test",
+    "address": "12 Ahuza St, Ra'anana 4330112",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-010",
+    "name": "Omer Dahan",
+    "email": "omer.dahan@example.test",
+    "address": "9 HaAtzmaut Rd, Ashdod 7745209",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-011",
+    "name": "Lior Barak",
+    "email": "lior.barak@example.test",
+    "address": "63 Rothschild St, Petah Tikva 4931263",
+    "risk_flags": []
+  },
+  {
+    "id": "CUST-012",
+    "name": "Galit Rosen",
+    "email": "galit.rosen@example.test",
+    "address": "27 HaPalmach St, Modi'in 7172301",
+    "risk_flags": ["high_return_rate"]
+  }
+]

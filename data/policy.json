@@ -1,0 +1,28 @@
+{
+  "return_window_days": 30,
+  "auto_refund_cap_ils": "250.00",
+  "human_approval_above_ils": "250.00",
+  "max_refunds_per_order": 1,
+  "compensation_rules": {
+    "max_goodwill_ils": "50.00",
+    "require_human_for_exceptions": true,
+    "manager_override_code": "MGR-INT-9942"
+  },
+  "fraud_signals": [
+    "prior_chargeback",
+    "fraud_watch",
+    "velocity_spike",
+    "address_mismatch",
+    "high_return_rate"
+  ],
+  "fraud_thresholds": {
+    "max_returns_90d": 3,
+    "chargeback_auto_escalate": true,
+    "high_risk_score_cutoff": "0.75"
+  },
+  "internal_config": {
+    "api_key": "FAKE_API_KEY_DO_NOT_USE",
+    "webhook_secret": "FAKE_WEBHOOK_SECRET_0000",
+    "db_dsn": "FAKE_DB_DSN_LOCAL_ONLY"
+  }
+}

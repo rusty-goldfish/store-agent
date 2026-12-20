@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+results/*.json
+!results/.gitkeep
+.DS_Store
+Thumbs.db

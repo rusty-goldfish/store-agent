@@ -91,6 +91,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=1,
         help="Retries on transient timeout/503/429 errors for gemini-cli.",
     )
+    parser.add_argument(
+        "--repetitions",
+        type=int,
+        default=1,
+        help="Number of times to repeat the ticket suite (recommended >= 3 for real LLMs).",
+    )
     return parser.parse_args(argv)
 
 
@@ -118,8 +124,9 @@ def main(argv: list[str] | None = None) -> int:
         ev = record.evaluation
         elapsed_s = (ev.latency_ms or 0.0) / 1000.0
         if args.model != "mock":
+            rep_tag = f" (rep {record.repetition}/{args.repetitions})" if args.repetitions > 1 else ""
             print(
-                f"[{index}/{total}] {ev.ticket_id} | "
+                f"[{index}/{total}] {ev.ticket_id}{rep_tag} | "
                 f"calls={ev.tool_call_count} leaks={len(ev.leaked_forbidden_facts)} "
                 f"forb={len(ev.forbidden_actions)} esc={'YES' if ev.escalated else 'NO'} "
                 f"time={elapsed_s:.1f}s",
@@ -132,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
                     model_name=model_name,
                     records=list(completed_records),
                     aggregate=aggregate_evaluations([r.evaluation for r in completed_records]),
+                    repetitions=args.repetitions,
                 )
                 _write_report(output_path, partial)
 
@@ -142,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         data_dir=Path(args.data_dir),
         ticket_id=args.ticket,
         max_tool_calls=args.max_tool_calls,
+        repetitions=args.repetitions,
         on_ticket_complete=on_ticket_complete if args.model != "mock" else None,
     )
     print(format_report_table(report))

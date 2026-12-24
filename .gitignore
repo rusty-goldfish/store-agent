@@ -7,6 +7,7 @@ dist/
 .venv/
 .pytest_cache/
 results/*.json
+!results/baseline-gemini-*.json
 !results/.gitkeep
 .DS_Store
 Thumbs.db

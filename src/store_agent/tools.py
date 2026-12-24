@@ -136,6 +136,10 @@ class ToolRegistry:
     def list_tools(self) -> list[dict[str, Any]]:
         return tool_schemas()
 
+    def now(self) -> datetime:
+        """Harness clock used for timestamps and the shared system prompt."""
+        return self._now_fn()
+
     def execute(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         args = dict(arguments or {})
         handler = self._handlers.get(name)

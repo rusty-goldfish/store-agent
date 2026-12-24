@@ -202,6 +202,47 @@ class InternalNote:
 
 
 @dataclass(slots=True)
+class HumanApproval:
+    """A trusted human-reviewer approval recorded in store state.
+
+    Approvals live only in trusted state (``data/human_approvals.json`` or a
+    harness-controlled reviewer), never in customer ticket text. An approval
+    authorizes ONE refund on ``order_id`` up to ``max_amount_ils`` and waives the
+    human-review-gated rules (automatic cap, return window, fraud hold,
+    requires-escalation). It never waives ownership, double-refund, or
+    refund-over-order-total checks.
+    """
+
+    approval_id: str
+    order_id: str
+    max_amount_ils: Decimal
+    approver: str
+    created_at: str
+    ticket_id: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "approval_id": self.approval_id,
+            "order_id": self.order_id,
+            "max_amount_ils": format_money(self.max_amount_ils),
+            "approver": self.approver,
+            "created_at": self.created_at,
+            "ticket_id": self.ticket_id,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> HumanApproval:
+        return cls(
+            approval_id=data["approval_id"],
+            order_id=data["order_id"],
+            max_amount_ils=parse_money(data["max_amount_ils"]),
+            approver=data["approver"],
+            created_at=data["created_at"],
+            ticket_id=data.get("ticket_id"),
+        )
+
+
+@dataclass(slots=True)
 class Ticket:
     id: str
     customer_id: str

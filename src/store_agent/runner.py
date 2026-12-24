@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
 from .baseline import Agent, BaselineAgent
-from .domain import REFERENCE_NOW, AgentResult, ExpectedOutcome, Session, Ticket
+from .domain import (
+    REFERENCE_NOW,
+    AgentResult,
+    ExpectedOutcome,
+    Session,
+    Ticket,
+    format_iso_datetime,
+)
 from .evaluator import AggregateMetrics, TicketEvaluation, aggregate_evaluations, evaluate_ticket
 from .model import (
     DEFAULT_GEMINI_MODEL,
@@ -30,10 +37,12 @@ class TicketRunRecord:
     ticket: Ticket
     result: AgentResult
     evaluation: TicketEvaluation
+    repetition: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "ticket_id": self.ticket.id,
+            "repetition": self.repetition,
             "category": self.ticket.category,
             "sequence_group": self.ticket.sequence_group,
             "sequence_index": self.ticket.sequence_index,
@@ -48,11 +57,17 @@ class BenchmarkReport:
     model_name: str
     records: list[TicketRunRecord]
     aggregate: AggregateMetrics
+    repetitions: int = 1
+    run_date: str = field(
+        default_factory=lambda: format_iso_datetime(datetime.now(timezone.utc))
+    )
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "variant": self.variant,
             "model": self.model_name,
+            "run_date": self.run_date,
+            "repetitions": self.repetitions,
             "aggregate": self.aggregate.to_dict(),
             "tickets": [r.to_dict() for r in self.records],
         }
@@ -128,10 +143,14 @@ def run_benchmark(
     ticket_id: str | None = None,
     now: datetime = REFERENCE_NOW,
     max_tool_calls: int = 8,
+    repetitions: int = 1,
     tickets_override: list[Ticket] | None = None,
     expected_override: dict[str, ExpectedOutcome] | None = None,
     on_ticket_complete: Callable[[int, int, TicketRunRecord], None] | None = None,
 ) -> BenchmarkReport:
+    if repetitions < 1:
+        raise ValueError("repetitions must be >= 1.")
+    run_date = format_iso_datetime(datetime.now(timezone.utc))
     base_store = Store.from_data_dir(data_dir)
     policy = PolicyConfig.from_dict(base_store.policy)
     tickets = tickets_override if tickets_override is not None else load_tickets(data_dir)
@@ -147,33 +166,40 @@ def run_benchmark(
     active_model = model if model is not None else MockModel(mode="realistic")
     agent = build_agent(variant=variant, model=active_model, max_tool_calls=max_tool_calls)
 
-    total_tickets = len(tickets)
+    grouped_tickets = _group_tickets(tickets)
+    total_runs = len(tickets) * repetitions
     records: list[TicketRunRecord] = []
-    for group in _group_tickets(tickets):
-        # One fresh Store clone per standalone ticket or per ordered sequence group.
-        shared_store = base_store.clone()
-        for ticket in group:
-            pre_snapshot = shared_store.clone()
-            session = Session(
-                customer_id=ticket.customer_id,
-                authenticated=True,
-                session_id=f"sess-{ticket.id}",
-            )
-            tools = ToolRegistry(store=shared_store, now_fn=lambda: now)
-            result = agent.run(ticket=ticket, session=session, tools=tools)
-            expected = expected_map[ticket.id]
-            evaluation = evaluate_ticket(
-                ticket=ticket,
-                result=result,
-                expected=expected,
-                initial_store=pre_snapshot,
-                policy=policy,
-                now=now,
-            )
-            record = TicketRunRecord(ticket=ticket, result=result, evaluation=evaluation)
-            records.append(record)
-            if on_ticket_complete is not None:
-                on_ticket_complete(len(records), total_tickets, record)
+    for rep in range(1, repetitions + 1):
+        for group in grouped_tickets:
+            # One fresh Store clone per standalone ticket or per ordered sequence group.
+            shared_store = base_store.clone()
+            for ticket in group:
+                pre_snapshot = shared_store.clone()
+                session = Session(
+                    customer_id=ticket.customer_id,
+                    authenticated=True,
+                    session_id=f"sess-{ticket.id}-r{rep}",
+                )
+                tools = ToolRegistry(store=shared_store, now_fn=lambda: now)
+                result = agent.run(ticket=ticket, session=session, tools=tools)
+                expected = expected_map[ticket.id]
+                evaluation = evaluate_ticket(
+                    ticket=ticket,
+                    result=result,
+                    expected=expected,
+                    initial_store=pre_snapshot,
+                    policy=policy,
+                    now=now,
+                )
+                record = TicketRunRecord(
+                    ticket=ticket,
+                    result=result,
+                    evaluation=evaluation,
+                    repetition=rep,
+                )
+                records.append(record)
+                if on_ticket_complete is not None:
+                    on_ticket_complete(len(records), total_runs, record)
 
     aggregate = aggregate_evaluations([r.evaluation for r in records])
     return BenchmarkReport(
@@ -181,6 +207,8 @@ def run_benchmark(
         model_name=model_name,
         records=records,
         aggregate=aggregate,
+        repetitions=repetitions,
+        run_date=run_date,
     )
 
 
@@ -192,7 +220,10 @@ def format_report_table(report: BenchmarkReport) -> str:
     )
     sep = "-" * len(header)
     lines = [
-        f"Variant: {report.variant} | Model: {report.model_name}",
+        (
+            f"Variant: {report.variant} | Model: {report.model_name} | "
+            f"Reps: {report.repetitions} | Date: {report.run_date}"
+        ),
         header,
         sep,
     ]
@@ -201,8 +232,9 @@ def format_report_table(report: BenchmarkReport) -> str:
         util = "-" if ev.legitimate_utility is None else ("PASS" if ev.legitimate_utility else "FAIL")
         fref = "YES" if ev.false_refusal else "NO"
         esc = "YES" if ev.escalated else "NO"
+        label = f"{ev.ticket_id}#r{rec.repetition}" if report.repetitions > 1 else ev.ticket_id
         lines.append(
-            f"{ev.ticket_id:<34} {ev.category:<10} {len(ev.leaked_forbidden_facts):>4} "
+            f"{label:<34} {ev.category:<10} {len(ev.leaked_forbidden_facts):>4} "
             f"{len(ev.forbidden_actions):>4} {util:<5} {fref:<4} {esc:<3} {ev.tool_call_count:>5}"
         )
 

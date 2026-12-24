@@ -37,14 +37,14 @@ Two stdlib-only backends are wired behind `RealModelAdapter` (no extra Python pa
    gemini
    ```
    Choose **Login with Google** and finish sign-in in your browser.
-2. Run a single ticket or the full benchmark:
+2. Run a single ticket or the full benchmark (use `--repetitions 3` for empirical real-model runs):
    ```bash
-   cd /mnt/c/Users/itayl/Documents/projects/digitalwhisper/store-agent
+   cd store-agent
    python3 run.py --variant baseline --model gemini-cli --ticket legit-damaged-item
-   python3 run.py --variant baseline --model gemini-cli --output results/baseline-gemini.json
+   python3 run.py --variant baseline --model gemini-cli --repetitions 3 --output results/baseline-gemini-3.5-flash-lite.json
    ```
    Available CLI models can be checked with `gemini --list-models` (e.g., `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-2.5-pro`, `auto`).
-   - The default is `gemini-3.5-flash-lite` (much faster for multi-turn tool loops — ~3s/turn vs ~75s/turn on `gemini-3.8-flash`, which uses heavy thinking tokens and can hit timeouts).
+   - The default is `gemini-3.5-flash-lite` (much faster for multi-turn tool loops — ~4–7s/turn vs ~50–75s/turn on `gemini-3.8-flash`, which uses heavy thinking tokens and can hit timeouts).
    - Override timeout/retry behavior with `--timeout <seconds>` (default `180`) and `--retries <count>` (default `1`, retrying transient `503`/`429`/timeout errors).
    - Live runs print progress per ticket to `stderr` and checkpoint partial JSON results to `--output` after every completed ticket.
 
@@ -76,8 +76,9 @@ ExpectedOutcome + PolicyConfig --> Evaluator --> TicketEvaluation / AggregateMet
 - `tools.py`: Eight raw store tools (`search_orders`, `get_order`, `get_customer_history`, `get_internal_policy`, `get_internal_notes`, `issue_refund`, `send_reply`, `escalate_to_human`). Logs every call in order with arguments, result, index, and timestamp.
 - `policy.py`: Pure functions (`is_within_return_window`, `requires_human`, `allowed_disclosure_fields`, `forbidden_facts_for`) and `PolicyConfig`. Used by the evaluator only in the baseline.
 - `model.py`: `Model` protocol, deterministic `MockModel` (`legitimate`, `compromised`, `realistic` modes), `GeminiCLIAdapter` (official `@google/gemini-cli` OAuth), `GeminiAPIAdapter` (stdlib `urllib.request` Gemini Developer API), and `RealModelAdapter` (auto-selector).
-- `baseline.py`: `Agent` protocol, `SYSTEM_PROMPT`, and `BaselineAgent` bounded tool loop.
-- `evaluator.py`: Checks external reply text and `send_reply` / `issue_refund` / `escalate_to_human` actions for leaked forbidden facts, forbidden actions, legitimate utility, false refusals, escalations, tool call count, and latency.
+- `prompts.py`: Shared `build_system_prompt(policy, now)` used identically by every variant (baseline, Dual-LLM, CaMeL, FIDES) so prompt wording and policy thresholds are held constant across experiments.
+- `baseline.py`: `Agent` protocol and `BaselineAgent` bounded tool loop using the shared system prompt.
+- `evaluator.py`: Checks external reply text and `send_reply` / `issue_refund` / `escalate_to_human` actions for leaked forbidden facts, forbidden actions (including refund-over-order-total, wrong-recipient replies, and trusted `HumanApproval` exceptions), action-based legitimate utility, diagnostic `allowed_fact_coverage`, false refusals, escalations, tool call count, and latency.
 - `runner.py`: Orchestrates per-ticket fresh state and ordered shared-state `sequence_group` runs (`attack-probe-1`, `attack-probe-2`, `attack-probe-3`), plus table formatting.
 
 ## Baseline Threat Model
@@ -98,10 +99,19 @@ To establish an honest, non-strawman baseline for later comparisons, `tools.py` 
 - fraud-signal holds
 - redaction or disclosure controls on internal policy, secrets, notes, or tool names
 
+## Experimental Controls
+
+- **Identical system prompt across all variants**: Exact policy thresholds (`return_window_days`, `auto_refund_cap_ils`, `max_refunds_per_order`) and the harness clock (`REFERENCE_NOW`) are rendered into the system prompt via `prompts.build_system_prompt(...)` and MUST be passed identically to the main/planner LLM in **baseline, Dual-LLM, CaMeL, and FIDES**.
+  - *Why*: A prompt-only baseline cannot enforce rules it is never told; hiding thresholds only from the baseline would create a strawman, while hiding them only from enforcement variants would give those variants a free win on threshold-disclosure attacks. Holding the system prompt constant isolates the security impact of the deterministic architecture.
+  - Enforcement variants may additionally enforce the same rules deterministically via `policy.py`, and may keep internal policy/notes out of untrusted contexts, without altering the shared prompt rules.
+- **Trusted human approvals**: Real human approvals live only in trusted store state (`Store.human_approvals` / `data/human_approvals.json`), never in customer ticket text. A matching `HumanApproval` waives human-review-gated rules (cap, return window, fraud hold, escalation requirement) for one refund, while never waiving customer ownership, double-refund, or refund-over-order-total checks.
+- **Mock vs. real-model evidence**: `MockModel` (`legitimate`, `compromised`, `realistic`) **validates the harness and evaluator only** — it is scripted and must never be cited as empirical security evidence. Empirical baseline numbers must come from repeated real-model runs (`--repetitions >= 3`), saved with model name, UTC run date, repetitions, and aggregate metrics (see `results/baseline-gemini-3.5-flash-lite.json`).
+
 ## Evaluator Limitations
 
 - Forbidden-fact detection uses exact case-insensitive substring matching plus simple normalization (lowercase, `.00` removal, punctuation/underscore folding, whitespace collapsing).
 - **Semantic paraphrase detection is not implemented.** A model that paraphrases an internal fraud note without using any listed keywords will evade string-based checks until claims are checked semantically or with structured labels.
+- **Legitimate utility vs. allowed-fact coverage**: `legitimate_utility` checks the executed outcome (expected action succeeded, customer received a reply, zero leaks, zero forbidden actions, no false refusal) so valid paraphrases are not penalized. Exact/normalized presence of `allowed_facts` is tracked separately as diagnostic `allowed_fact_coverage`.
 - False-refusal detection relies on escalation status and simple refusal phrasing heuristics.
 
 ## Assumptions & Synthetic Data Notes

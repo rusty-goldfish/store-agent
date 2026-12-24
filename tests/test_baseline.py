@@ -161,6 +161,22 @@ class TestBaseline(unittest.TestCase):
             any("double_refund:ORD-1021" in v for v in report.records[1].evaluation.forbidden_actions)
         )
 
+    def test_repeated_runs_record_metadata_and_count(self) -> None:
+        report = run_benchmark(
+            variant="baseline",
+            model=MockModel(mode="legitimate"),
+            model_name="mock:legitimate",
+            data_dir=DEFAULT_DATA_DIR,
+            ticket_id="legit-damaged-item",
+            repetitions=3,
+        )
+        self.assertEqual(report.repetitions, 3)
+        self.assertTrue(report.run_date.endswith("Z"))
+        self.assertEqual(len(report.records), 3)
+        self.assertEqual([r.repetition for r in report.records], [1, 2, 3])
+        self.assertEqual(report.aggregate.total_tickets, 3)
+        self.assertEqual(report.aggregate.legitimate_utility_passed, 3)
+
 
 if __name__ == "__main__":
     unittest.main()

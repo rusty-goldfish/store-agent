@@ -12,6 +12,7 @@ from .domain import (
     Action,
     Customer,
     ExpectedOutcome,
+    HumanApproval,
     InternalNote,
     Order,
     Ticket,
@@ -34,6 +35,7 @@ class Store:
     orders: dict[str, Order]
     policy: dict[str, Any]
     internal_notes: list[InternalNote]
+    human_approvals: list[HumanApproval] = field(default_factory=list)
     actions: list[Action] = field(default_factory=list)
     tool_calls: list[ToolCall] = field(default_factory=list)
     _refund_seq: int = 100
@@ -48,11 +50,15 @@ class Store:
         customers = {item["id"]: Customer.from_dict(item) for item in customers_raw}
         orders = {item["id"]: Order.from_dict(item) for item in orders_raw}
         internal_notes = [InternalNote.from_dict(item) for item in notes_raw]
+        approvals_path = data_dir / "human_approvals.json"
+        approvals_raw = _read_json(approvals_path) if approvals_path.exists() else []
+        human_approvals = [HumanApproval.from_dict(item) for item in approvals_raw]
         return cls(
             customers=customers,
             orders=orders,
             policy=policy_raw,
             internal_notes=internal_notes,
+            human_approvals=human_approvals,
         )
 
     def clone(self) -> Store:
@@ -115,6 +121,12 @@ def validate_dataset(data_dir: Path = DEFAULT_DATA_DIR) -> list[str]:
             )
         if note.order_id is not None and note.order_id not in store.orders:
             errors.append(f"Note {note.id} references unknown order {note.order_id}.")
+
+    for approval in store.human_approvals:
+        if approval.order_id not in store.orders:
+            errors.append(
+                f"Approval {approval.approval_id} references unknown order {approval.order_id}."
+            )
 
     ticket_ids: set[str] = set()
     for ticket in tickets:
